@@ -1,0 +1,901 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.scr{padding:1.25rem 0;max-width:660px;display:none}
+.scr.active{display:block}
+h1{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+h2{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+h3{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+p{font-size:14px;color:var(--color-text-secondary);line-height:1.6}
+.btn{display:inline-block;padding:9px 20px;font-size:14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);cursor:pointer;font-family:var(--font-sans);transition:background 0.15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-green{background:#1D9E75;color:#E1F5EE;border-color:#0F6E56}
+.btn-green:hover{background:#0F6E56}
+.btn-purple{background:#7F77DD;color:#EEEDFE;border-color:#534AB7}
+.btn-purple:hover{background:#534AB7}
+.btn-sm{padding:6px 14px;font-size:13px}
+input{width:100%;padding:9px 12px;font-size:14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);margin-bottom:10px;outline:none}
+input:focus{border-color:#7F77DD}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.pill-green{background:#E1F5EE;color:#085041}
+.pill-purple{background:#EEEDFE;color:#3C3489}
+.pill-amber{background:#FAEEDA;color:#633806}
+.pill-gray{background:#F1EFE8;color:#444441}
+.pill-red{background:#FCEBEB;color:#791F1F}
+.pill-blue{background:#E6F1FB;color:#0C447C}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:1rem 0}
+.stat-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;text-align:center}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:2px}
+.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.xp-track{height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden;margin:6px 0}
+.xp-fill{height:100%;border-radius:4px;transition:width 0.5s ease}
+.err{font-size:13px;color:#A32D2D;min-height:18px;margin-top:2px}
+canvas{display:block;border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary)}
+.q-wrap{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem;position:relative;overflow:hidden}
+.q-accent{position:absolute;left:0;top:0;bottom:0;width:4px}
+.q-text{font-size:15px;color:var(--color-text-primary);line-height:1.6;margin-bottom:1rem;padding-left:8px}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt-btn{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:var(--border-radius-md);cursor:pointer;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);transition:all 0.15s;text-align:left;width:100%}
+.opt-btn:hover:not([disabled]){border-color:#7F77DD;background:#EEEDFE}
+.opt-btn.correct{border-color:#1D9E75;background:#E1F5EE}
+.opt-btn.incorrect{border-color:#E24B4A;background:#FCEBEB}
+.opt-letter{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;margin-top:1px}
+.opt-A .opt-letter{background:#E6F1FB;color:#0C447C}
+.opt-B .opt-letter{background:#EEEDFE;color:#3C3489}
+.opt-C .opt-letter{background:#E1F5EE;color:#085041}
+.opt-D .opt-letter{background:#FAEEDA;color:#633806}
+.opt-btn.correct .opt-letter{background:#1D9E75;color:#E1F5EE}
+.opt-btn.incorrect .opt-letter{background:#E24B4A;color:#FCEBEB}
+.opt-text{font-size:13px;color:var(--color-text-primary);line-height:1.4}
+.fb-box{margin-top:10px;padding:10px 12px;border-radius:var(--border-radius-md);font-size:13px;line-height:1.5}
+.fb-ok{background:#E1F5EE;color:#085041}
+.fb-no{background:#FCEBEB;color:#791F1F}
+.prog-bar{height:6px;background:var(--color-background-secondary);border-radius:3px;margin-bottom:1rem;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width 0.3s}
+.topic-card{display:flex;align-items:center;gap:14px;padding:1rem 1.25rem;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:10px;cursor:pointer;transition:border-color 0.15s,background 0.15s}
+.topic-card:hover:not(.locked){border-color:#7F77DD;background:#EEEDFE}
+.topic-card.locked{opacity:0.55;cursor:not-allowed}
+.t-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.level-chip{display:inline-flex;align-items:center;gap:5px;background:#EEEDFE;color:#3C3489;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:500}
+.streak-banner{padding:10px 14px;border-radius:var(--border-radius-md);background:#FAEEDA;color:#633806;font-size:13px;font-weight:500;margin-bottom:1rem;animation:popIn 0.3s ease}
+@keyframes popIn{0%{transform:scale(0.92);opacity:0}100%{transform:scale(1);opacity:1}}
+.mg-intro{text-align:center;padding:2rem 1rem;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);margin-bottom:1rem}
+.mg-intro-icon{font-size:48px;margin-bottom:12px}
+.trophy-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:1rem 0}
+.trophy-cell{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);text-align:center;transition:border-color 0.2s}
+.trophy-cell.earned{border-color:#BA7517;background:#FAEEDA}
+.trophy-cell.earned .t-emoji{filter:none;transform:scale(1.1)}
+.t-emoji{font-size:26px;filter:grayscale(1) opacity(0.3);transition:all 0.3s}
+.t-name{font-size:10px;color:var(--color-text-secondary);line-height:1.3}
+.trophy-cell.earned .t-name{color:#633806;font-weight:500}
+.trophy-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--color-background-primary);border:2px solid #BA7517;border-radius:var(--border-radius-lg);padding:1.5rem 2rem;text-align:center;z-index:1000;animation:popIn 0.4s ease;pointer-events:none;min-width:220px}
+.trophy-pop-emoji{font-size:48px;margin-bottom:8px}
+.trophy-pop-title{font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.trophy-pop-sub{font-size:13px;color:var(--color-text-secondary)}
+.round-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.rb-1{background:#E1F5EE;color:#085041}
+.rb-2{background:#E6F1FB;color:#0C447C}
+.rb-3{background:#EEEDFE;color:#3C3489}
+.rb-4{background:#FAEEDA;color:#633806}
+.rb-5{background:#FCEBEB;color:#791F1F}
+</style>
+
+<div id="s-login" class="scr active">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+    <div style="width:36px;height:36px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:18px">🧬</div>
+    <h1>BioRevise</h1>
+  </div>
+  <p style="margin-bottom:1.5rem">IGCSE Biology · Edexcel Modular · Unit 1</p>
+  <div class="card" style="max-width:360px">
+    <h3 style="margin-bottom:1rem">Sign in or create account</h3>
+    <label style="font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:4px">Username</label>
+    <input id="lu" placeholder="e.g. alex2026" autocomplete="off"/>
+    <label style="font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:4px">PIN (4 digits)</label>
+    <input id="lp" type="password" placeholder="••••" maxlength="4"/>
+    <div class="err" id="lerr"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn btn-green" onclick="doLogin()">sign in</button>
+      <button class="btn btn-purple" onclick="doReg()">create account</button>
+    </div>
+    <p style="margin-top:12px">Progress saves across devices. Share your username to compare with classmates.</p>
+  </div>
+</div>
+
+<div id="s-dash" class="scr">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px">
+    <div>
+      <h1 id="d-hello">Hey!</h1>
+      <p id="d-sub"></p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="level-chip">⭐ <span id="d-level">Novice</span></span>
+      <button class="btn btn-sm" onclick="showTrophies()">🏆 cabinet</button>
+      <button class="btn btn-sm" onclick="doLogout()">sign out</button>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-label">XP</div><div class="stat-val" id="d-xp">0</div></div>
+    <div class="stat-box"><div class="stat-label">Streak</div><div class="stat-val" id="d-streak">0🔥</div></div>
+    <div class="stat-box"><div class="stat-label">Trophies</div><div class="stat-val" id="d-trophies">0</div></div>
+    <div class="stat-box"><div class="stat-label">Accuracy</div><div class="stat-val" id="d-acc">–</div></div>
+  </div>
+  <div style="margin-bottom:1.25rem">
+    <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+      <span style="font-size:12px;color:var(--color-text-secondary)" id="d-xp-label">XP to next level</span>
+      <span style="font-size:12px;font-weight:500;color:var(--color-text-primary)" id="d-xp-frac">0/200</span>
+    </div>
+    <div class="xp-track"><div class="xp-fill" id="d-xp-bar" style="width:0%;background:#7F77DD"></div></div>
+  </div>
+  <div style="border-top:0.5px solid var(--color-border-tertiary);padding-top:1.25rem">
+    <h2 style="margin-bottom:1rem">Choose your topic</h2>
+    <div class="topic-card" id="tc1" onclick="startGame(1)">
+      <div class="t-icon" style="background:#E1F5EE;color:#0F6E56">🔬</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;flex-wrap:wrap">
+          <h3>Topic 1</h3>
+          <span class="pill pill-green">100 questions</span>
+          <span class="pill pill-blue">5 rounds</span>
+        </div>
+        <p style="margin-bottom:6px">Nature and variety of living organisms</p>
+        <div id="t1-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
+        <div class="xp-track"><div class="xp-fill" id="t1-bar" style="width:0%;background:#1D9E75"></div></div>
+      </div>
+      <span style="color:var(--color-text-secondary);font-size:18px">›</span>
+    </div>
+    <div class="topic-card locked" id="tc2" onclick="startGame(2)">
+      <div class="t-icon" id="tc2-icon" style="background:#F1EFE8;color:#888780">🧫</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;flex-wrap:wrap">
+          <h3>Topic 2</h3>
+          <span class="pill pill-purple">coming soon</span>
+          <span class="pill pill-amber" id="t2-lockpill">locked</span>
+        </div>
+        <p id="t2-lockmsg">Complete Topic 1 to unlock</p>
+        <div class="xp-track" style="margin-top:6px"><div class="xp-fill" id="t2-bar" style="width:0%;background:#7F77DD"></div></div>
+      </div>
+      <span id="tc2-arr" style="color:var(--color-text-secondary);font-size:16px">🔒</span>
+    </div>
+  </div>
+</div>
+
+<div id="s-trophies" class="scr">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+    <div>
+      <h2>Trophy cabinet</h2>
+      <p id="trophy-count-label">0 of 10 trophies earned</p>
+    </div>
+    <button class="btn btn-sm" onclick="showDash()">← back</button>
+  </div>
+  <div class="trophy-grid" id="trophy-grid"></div>
+  <div style="margin-top:1rem;padding:1rem;background:var(--color-background-secondary);border-radius:var(--border-radius-lg)">
+    <h3 style="margin-bottom:6px;font-size:14px">How to earn trophies</h3>
+    <p style="font-size:12px;line-height:1.7" id="trophy-hints"></p>
+  </div>
+</div>
+
+<div id="s-quiz" class="scr">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:8px">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="pill pill-green" id="qhud-topic">Topic 1</span>
+      <span id="qhud-round-badge"></span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="pill pill-amber" id="qhud-xp">XP: 0</span>
+      <span class="pill pill-gray" id="qhud-streak">🔥 0</span>
+      <button class="btn btn-sm" onclick="exitToD()">✕</button>
+    </div>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="q-prog" style="width:0%;background:#7F77DD"></div></div>
+  <div id="streak-wrap"></div>
+  <div id="q-area"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem">
+    <button class="btn btn-sm" id="q-prev" onclick="qNav(-1)">← prev</button>
+    <span style="font-size:13px;color:var(--color-text-secondary)" id="q-count">1/20</span>
+    <button class="btn btn-sm" id="q-next" onclick="qNav(1)">next →</button>
+  </div>
+</div>
+
+<div id="s-round-result" class="scr">
+  <div style="text-align:center;padding:1.5rem 0 1rem">
+    <div style="font-size:40px;margin-bottom:8px" id="rr-emoji"></div>
+    <h2 id="rr-score"></h2>
+    <p id="rr-pct" style="font-size:16px;margin-top:4px"></p>
+    <p id="rr-msg" style="margin-top:8px"></p>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-label">Correct</div><div class="stat-val" id="rr-correct">0</div></div>
+    <div class="stat-box"><div class="stat-label">Wrong</div><div class="stat-val" id="rr-wrong">0</div></div>
+    <div class="stat-box"><div class="stat-label">XP earned</div><div class="stat-val" id="rr-xp">+0</div></div>
+    <div class="stat-box"><div class="stat-label">Total XP</div><div class="stat-val" id="rr-totalxp">0</div></div>
+  </div>
+  <div id="rr-trophy-earned" style="margin:1rem 0"></div>
+  <div style="margin-bottom:1rem">
+    <h3 style="margin-bottom:0.75rem;font-size:14px">Missed this round</h3>
+    <div id="rr-missed"></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-green" id="rr-next-btn" onclick="afterRoundNext()">Next →</button>
+    <button class="btn" onclick="showDash()">back to topics</button>
+  </div>
+</div>
+
+<div id="s-mgintro" class="scr">
+  <div class="mg-intro">
+    <div class="mg-intro-icon" id="mg-icon">🦠</div>
+    <h2 id="mg-title" style="margin-bottom:8px">Mini game!</h2>
+    <p id="mg-desc" style="margin-bottom:1.25rem"></p>
+    <button class="btn btn-green" onclick="startMG()">Let's go!</button>
+    <div style="margin-top:10px"><button class="btn btn-sm" onclick="skipMG()">skip mini game</button></div>
+  </div>
+</div>
+
+<div id="s-mg" class="scr">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+    <div>
+      <h3 id="mg-game-title">Cell Catcher</h3>
+      <p id="mg-instruction" style="font-size:12px"></p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="pill pill-green" id="mg-score-disp">Score: 0</span>
+      <span class="pill pill-gray" id="mg-time-disp">⏱ 30s</span>
+      <button class="btn btn-sm" onclick="endMG()">end</button>
+    </div>
+  </div>
+  <div id="mg-question" style="font-size:14px;font-weight:500;color:var(--color-text-primary);padding:10px 14px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);margin-bottom:10px;line-height:1.5;min-height:44px"></div>
+  <canvas id="mg-canvas" width="640" height="300"></canvas>
+</div>
+
+<div id="s-mgresult" class="scr">
+  <div class="mg-intro">
+    <div class="mg-intro-icon" id="mgr-icon">🎉</div>
+    <h2 id="mgr-title" style="margin-bottom:8px">Nice work!</h2>
+    <p id="mgr-msg" style="margin-bottom:1.25rem"></p>
+    <div class="stat-row" style="text-align:left;margin-bottom:1.25rem">
+      <div class="stat-box"><div class="stat-label">Score</div><div class="stat-val" id="mgr-score">0</div></div>
+      <div class="stat-box"><div class="stat-label">XP</div><div class="stat-val" id="mgr-xp">+0</div></div>
+      <div class="stat-box"><div class="stat-label">Total XP</div><div class="stat-val" id="mgr-total">0</div></div>
+      <div class="stat-box"><div class="stat-label">Trophies</div><div class="stat-val" id="mgr-trophies">0</div></div>
+    </div>
+    <div id="mgr-trophy" style="margin-bottom:1.25rem"></div>
+    <button class="btn btn-green" onclick="continueAfterMG()">Continue →</button>
+  </div>
+</div>
+
+<div id="s-topic-complete" class="scr">
+  <div style="text-align:center;padding:1rem 0">
+    <div style="font-size:56px;margin-bottom:12px" id="tc-trophy"></div>
+    <h1 id="tc-title" style="margin-bottom:8px">Topic 1 Complete!</h1>
+    <p id="tc-msg" style="margin-bottom:1.5rem"></p>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-label">Total correct</div><div class="stat-val" id="tc-correct">0</div></div>
+    <div class="stat-box"><div class="stat-label">Accuracy</div><div class="stat-val" id="tc-acc">0%</div></div>
+    <div class="stat-box"><div class="stat-label">XP earned</div><div class="stat-val" id="tc-xp">0</div></div>
+    <div class="stat-box"><div class="stat-label">Trophies</div><div class="stat-val" id="tc-trophies">0</div></div>
+  </div>
+  <div id="tc-new-trophies" style="margin:1rem 0"></div>
+  <h3 style="margin-bottom:1rem">Your trophy cabinet</h3>
+  <div class="trophy-grid" id="tc-trophy-grid"></div>
+  <div style="display:flex;gap:10px;margin-top:1.5rem;flex-wrap:wrap">
+    <button class="btn btn-green" onclick="showDash()">back to topics</button>
+    <button class="btn btn-purple" onclick="showTrophies()">view full cabinet</button>
+  </div>
+</div>
+
+<div id="trophy-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.3);z-index:999;align-items:center;justify-content:center">
+  <div class="trophy-pop" id="trophy-pop-inner">
+    <div class="trophy-pop-emoji" id="tpo-emoji"></div>
+    <div class="trophy-pop-title" id="tpo-title"></div>
+    <div class="trophy-pop-sub" id="tpo-sub"></div>
+  </div>
+</div>
+
+<script>
+const LEVELS=[{n:"Novice",x:0},{n:"Apprentice",x:200},{n:"Explorer",x:500},{n:"Practitioner",x:1000},{n:"Expert",x:2000},{n:"Master",x:3500}];
+const ROUND_LABELS=["","Easy recall","Getting precise","Harder choices","Application","Reasoning"];
+const ROUND_BADGE_CLS=["","rb-1","rb-2","rb-3","rb-4","rb-5"];
+const ACCENTS=["","#1D9E75","#378ADD","#7F77DD","#BA7517","#E24B4A"];
+
+const TROPHIES=[
+  {id:"r1",emoji:"🔬",name:"First steps",hint:"Complete Round 1"},
+  {id:"r2",emoji:"🧫",name:"Getting sharper",hint:"Complete Round 2"},
+  {id:"r3",emoji:"🧬",name:"Knowledge builder",hint:"Complete Round 3"},
+  {id:"r4",emoji:"🔭",name:"Applied thinker",hint:"Complete Round 4"},
+  {id:"r5",emoji:"🏆",name:"Topic 1 master",hint:"Complete Round 5"},
+  {id:"perfect",emoji:"⭐",name:"Perfect round",hint:"Score 100% on any round"},
+  {id:"fire",emoji:"🔥",name:"On fire",hint:"Reach a 3-day streak"},
+  {id:"unlock",emoji:"🔓",name:"Unlocked",hint:"Unlock Topic 2"},
+  {id:"gamehero",emoji:"🎮",name:"Game hero",hint:"Score 8+ in a mini game"},
+  {id:"champion",emoji:"🥇",name:"Unit 1 champion",hint:"Complete both topics"}
+];
+
+const MG_QS=[
+  {q:"Which molecule stores energy in cells?",o:["Starch","ATP","Cellulose","Chitin"],a:1},
+  {q:"Fungi cell walls are made of:",o:["Cellulose","Glycogen","Chitin","Peptidoglycan"],a:2},
+  {q:"Which protoctist causes malaria?",o:["Mucor","Yeast","Plasmodium","Pneumococcus"],a:2},
+  {q:"Animals store carbohydrate as:",o:["Starch","Sucrose","Cellulose","Glycogen"],a:3},
+  {q:"Viruses contain which nucleic acid?",o:["Both DNA and RNA","DNA only","RNA only","DNA or RNA — not both"],a:3},
+  {q:"Saprotrophic nutrition is used by:",o:["Plants","Animals","Fungi","Protoctists"],a:2},
+  {q:"Bacteria are described as:",o:["Eukaryotes","Multicellular","Prokaryotes","Autotrophs"],a:2},
+  {q:"Which disease does HIV cause?",o:["Malaria","Flu","Pneumonia","AIDS"],a:3},
+  {q:"Plant cell walls are made of:",o:["Chitin","Glycogen","Cellulose","Peptidoglycan"],a:2},
+  {q:"Which is a eukaryote?",o:["Lactobacillus","Pneumococcus","E. coli","Amoeba"],a:3},
+  {q:"Yeast is classified as a:",o:["Bacterium","Protoctist","Fungus","Plant"],a:2},
+  {q:"Which has a protein coat containing nucleic acid?",o:["Bacterium","Fungus","Virus","Protoctist"],a:2}
+];
+
+const T1_ROUNDS=[
+  [
+    {q:"Which of the following is a characteristic of all living organisms?",o:["They photosynthesise","They respire","They have cell walls","They live in water"],a:1,f:"All living organisms respire to release energy. Not all photosynthesise, have cell walls, or live in water."},
+    {q:"What do living organisms excrete?",o:["Food","Water only","Waste products of metabolism","Oxygen only"],a:2,f:"Excretion is the removal of waste products of metabolism, such as carbon dioxide and urea."},
+    {q:"Which word describes the ability to detect and respond to environmental changes?",o:["Reproduction","Sensitivity","Excretion","Nutrition"],a:1,f:"Sensitivity (response to surroundings) is one of the eight characteristics of life."},
+    {q:"What type of organism is a mushroom?",o:["Plant","Animal","Fungus","Bacterium"],a:2,f:"Mushrooms are fungi — not plants (no chloroplasts) and not animals."},
+    {q:"Which group is multicellular with cells containing chloroplasts?",o:["Animals","Fungi","Plants","Bacteria"],a:2,f:"Plants are multicellular and their cells contain chloroplasts for photosynthesis."},
+    {q:"What are the thread-like structures that make up most fungal bodies called?",o:["Villi","Hyphae","Flagella","Cilia"],a:1,f:"Fungal bodies are made of hyphae, which together form a mycelium."},
+    {q:"Which of the following is a single-celled organism?",o:["Maize","Mushroom","Amoeba","Human"],a:2,f:"Amoeba is a single-celled protoctist. Maize and mushrooms are multicellular."},
+    {q:"Bacteria are described as prokaryotes. What does this mean?",o:["They are very small","They have no membrane-bound nucleus","They cannot reproduce","They have no cell wall"],a:1,f:"Prokaryotes lack a membrane-bound nucleus. Their DNA is free as a circular chromosome."},
+    {q:"Which of the following is NOT a living organism?",o:["Bacterium","Yeast","Virus","Amoeba"],a:2,f:"Viruses are not considered living — they have no cellular structure and cannot replicate independently."},
+    {q:"What do viruses need to reproduce?",o:["Sunlight","Living host cells","Soil nutrients","Water"],a:1,f:"Viruses are parasitic particles that can only replicate inside the cells of a living host."},
+    {q:"What disease does Plasmodium cause?",o:["Flu","AIDS","Malaria","Pneumonia"],a:2,f:"Plasmodium is the protoctist responsible for causing malaria."},
+    {q:"Which bacterium is used to make yoghurt?",o:["Pneumococcus","Lactobacillus bulgaricus","Plasmodium","Mucor"],a:1,f:"Lactobacillus bulgaricus is the rod-shaped bacterium used in yoghurt production."},
+    {q:"What material makes up fungal cell walls?",o:["Cellulose","Starch","Chitin","Glycogen"],a:2,f:"Fungal cell walls are made of chitin. Plant cell walls are made of cellulose."},
+    {q:"What material makes up plant cell walls?",o:["Chitin","Glycogen","Peptidoglycan","Cellulose"],a:3,f:"Plant cell walls are made of cellulose. Fungal = chitin. Bacterial = peptidoglycan."},
+    {q:"How do fungi feed?",o:["By photosynthesis","By swallowing food whole","By secreting enzymes onto food and absorbing the products","By filter feeding"],a:2,f:"Fungi feed saprotrophically — secreting digestive enzymes externally and absorbing the digested products."},
+    {q:"What type of nucleic acid do viruses contain?",o:["Both DNA and RNA","Neither","DNA or RNA — not both","Only proteins"],a:2,f:"Viruses contain only one type of nucleic acid — either DNA or RNA, but not both."},
+    {q:"Which of the following is an example of a protoctist?",o:["Yeast","Amoeba","Mucor","Pneumococcus"],a:1,f:"Amoeba is a protoctist. Yeast and Mucor are fungi. Pneumococcus is a bacterium."},
+    {q:"Which disease is caused by the HIV virus?",o:["Malaria","Pneumonia","AIDS","Flu"],a:2,f:"HIV causes AIDS. Malaria = Plasmodium. Pneumonia = Pneumococcus."},
+    {q:"Animals store carbohydrate as which molecule?",o:["Starch","Sucrose","Cellulose","Glycogen"],a:3,f:"Animals store carbohydrate as glycogen, mainly in liver and muscle cells."},
+    {q:"Which best describes a pathogen?",o:["Any microscopic organism","An organism or particle that causes disease","A type of white blood cell","A beneficial bacterium"],a:1,f:"A pathogen is any organism or particle that causes disease — including bacteria, viruses, fungi and protoctists."}
+  ],
+  [
+    {q:"Which correctly lists ALL eight characteristics of living organisms?",o:["Nutrition, respiration, excretion, sensitivity, movement, reproduction, growth, photosynthesis","Nutrition, respiration, excretion, sensitivity, movement, homeostasis, reproduction, growth","Nutrition, respiration, excretion, sensitivity, movement, homeostasis, evolution, growth","Nutrition, respiration, digestion, sensitivity, movement, homeostasis, reproduction, growth"],a:1,f:"The eight are: nutrition, respiration, excretion, sensitivity, movement, homeostasis, reproduction, growth. Photosynthesis and digestion are not on the list."},
+    {q:"What distinguishes eukaryotic from prokaryotic cells?",o:["Eukaryotic cells are always larger","Eukaryotic cells have a membrane-bound nucleus; prokaryotic do not","Eukaryotic cells have no cell wall; prokaryotic always do","Eukaryotic cells cannot respire"],a:1,f:"The membrane-bound nucleus is the defining feature — present in eukaryotes, absent in prokaryotes."},
+    {q:"Which correctly describes how plants store carbohydrates?",o:["As glycogen in the cytoplasm","As chitin in the cell wall","As starch or sucrose","As fatty acids in organelles"],a:2,f:"Plants store as starch (long-term) or sucrose (transport). Glycogen is the animal and fungal storage carbohydrate."},
+    {q:"Which statement about viruses is correct?",o:["Viruses are the smallest prokaryotic organisms","Viruses have a cellular structure with a cell membrane","Viruses consist of a protein coat containing one type of nucleic acid","Viruses carry out all eight characteristics of life"],a:2,f:"Viruses have a protein coat and contain either DNA or RNA — they are not prokaryotes and are not living."},
+    {q:"What disease does Pneumococcus cause?",o:["Malaria","AIDS","Influenza","Pneumonia"],a:3,f:"Pneumococcus is the spherical bacterium that causes pneumonia."},
+    {q:"What is the correct term for the mass of hyphae forming a fungal body?",o:["Flagellum","Mycelium","Plasmid","Stroma"],a:1,f:"The mycelium is the network of hyphae forming the main body of most fungi."},
+    {q:"Which organism is both unicellular and eukaryotic?",o:["Lactobacillus","Pneumococcus","Yeast","Tobacco mosaic virus"],a:2,f:"Yeast is a single-celled fungus — therefore eukaryotic. The bacteria are prokaryotes. Viruses are neither."},
+    {q:"Which feature is shared by bacteria and plant cells?",o:["A membrane-bound nucleus","A cell wall","Chloroplasts","Plasmids"],a:1,f:"Both have cell walls (different materials — peptidoglycan vs cellulose). Bacteria lack nuclei and chloroplasts."},
+    {q:"Tobacco mosaic virus damages plants by:",o:["Digesting cellulose cell walls","Blocking stomata","Preventing chloroplast formation","Destroying root hair cells"],a:2,f:"TMV prevents chloroplast formation, causing leaf discolouration and reducing photosynthesis."},
+    {q:"Which group feeds by saprotrophic nutrition?",o:["Animals","Plants","Fungi","Protoctists"],a:2,f:"Saprotrophic nutrition — external enzyme secretion and absorption — is characteristic of fungi."},
+    {q:"A student says bacteria are eukaryotes because they have a cell wall. Why is this wrong?",o:["Bacteria do not have cell walls","Having a cell wall does not determine eukaryote status — bacteria lack a membrane-bound nucleus","Bacteria are eukaryotes — the student is correct","Cell walls are only in eukaryotes"],a:1,f:"The defining eukaryote feature is a membrane-bound nucleus, not a cell wall. Bacteria have walls but are prokaryotes."},
+    {q:"Which correctly pairs an organism with its group?",o:["Mucor — protoctist","Chlorella — fungus","Amoeba — protoctist","Lactobacillus — virus"],a:2,f:"Amoeba is a protoctist. Mucor is a fungus. Chlorella is a plant-like protoctist. Lactobacillus is a bacterium."},
+    {q:"Which correctly describes bacterial cell structure?",o:["Nucleus, plasmids and mitochondria","Circular chromosome, plasmids, cell wall and membrane — no nucleus","Linear chromosomes inside a nucleus","Chloroplasts and cellulose cell wall"],a:1,f:"Bacteria have circular DNA, plasmids, peptidoglycan wall and membrane — no nucleus, no mitochondria, no chloroplasts."},
+    {q:"Which of the following can be a pathogen?",o:["Only viruses","Only bacteria and viruses","Fungi, bacteria, protoctists and viruses","Only eukaryotic organisms"],a:2,f:"Pathogens can belong to all four groups. Viruses are non-living but are still pathogens."},
+    {q:"Chlorella is plant-like because it:",o:["Has a chitin cell wall","Is multicellular","Contains chloroplasts and photosynthesises","Feeds saprotrophically"],a:2,f:"Chlorella has chloroplasts and photosynthesises — hence plant-like. It is single-celled and has no chitin wall."},
+    {q:"How do animals differ from fungi in feeding method?",o:["Animals have cell walls; fungi do not","Animals ingest and digest internally; fungi digest externally and absorb","Animals store glycogen; fungi store starch","Animals are unicellular; fungi always multicellular"],a:1,f:"Animals use holozoic (internal) digestion. Fungi use saprotrophic (external) digestion and absorption. Both store glycogen."},
+    {q:"What shape is Lactobacillus bulgaricus?",o:["Spherical","Spiral","Rod-shaped","Star-shaped"],a:2,f:"Lactobacillus is rod-shaped. Pneumococcus (also in the spec) is spherical."},
+    {q:"Which statement about protoctists is correct?",o:["All have chloroplasts","All are pathogenic","They are microscopic single-celled eukaryotes with varied features","They are prokaryotes found in pond water"],a:2,f:"Protoctists are microscopic, single-celled eukaryotes. Some are plant-like, some animal-like, some pathogenic — but not all."},
+    {q:"Which two features are unique to plant cells compared to animal cells?",o:["Mitochondria and ribosomes","Cell membrane and nucleus","Chloroplasts and cellulose cell wall","Vacuole and glycogen storage"],a:2,f:"Chloroplasts and cellulose cell walls are plant-specific. Mitochondria, ribosomes, membranes and nuclei are in both."},
+    {q:"Which correctly shows carbohydrate storage: Plant / Animal / Fungus?",o:["Glycogen / Starch / Glycogen","Starch / Glycogen / Starch","Starch / Glycogen / Glycogen","Sucrose / Glycogen / Chitin"],a:2,f:"Plants store starch (and transport as sucrose). Animals and fungi both store glycogen."}
+  ],
+  [
+    {q:"Which statement correctly distinguishes excretion from egestion?",o:["Excretion removes undigested food; egestion removes metabolic waste","Excretion removes metabolic waste products; egestion removes undigested food","They are different words for the same process","Excretion only occurs in animals; egestion only in plants"],a:1,f:"Excretion removes metabolic waste (CO₂, urea). Egestion removes undigested food (faeces) — never absorbed into cells."},
+    {q:"A student claims yeast is a protoctist because it is single-celled. Which corrects this?",o:["Yeast is not single-celled — it grows as a mycelium","Yeast is single-celled but is a fungus — chitin walls and glycogen storage","Yeast is a bacterium because it is microscopic","Yeast is a virus because it is not fully living"],a:1,f:"Single-celled status alone does not determine classification. Yeast is a fungus with chitin walls, glycogen storage and saprotrophic nutrition."},
+    {q:"Which is the best reason viruses are NOT classified as living?",o:["They are too small to be seen without a microscope","They contain no nucleic acids","They cannot carry out any characteristics of life independently","They have a protein coat instead of a cell membrane"],a:2,f:"Viruses cannot independently carry out any characteristics of life — they can only replicate inside a host. Size alone does not determine life status."},
+    {q:"Which row correctly matches carbohydrate storage: Plant / Animal / Fungus?",o:["Starch / Glycogen / Glycogen","Glycogen / Starch / Sucrose","Sucrose / Glycogen / Starch","Starch / Glycogen / Starch"],a:0,f:"Plants = starch (long-term). Animals = glycogen. Fungi = glycogen. Both animals and fungi use glycogen — a common confusion."},
+    {q:"Which statement about fungi is INCORRECT?",o:["Fungi can be single-celled or multicellular","Fungi have cell walls made of chitin","Fungi are able to carry out photosynthesis","Fungi feed by saprotrophic nutrition"],a:2,f:"Fungi cannot photosynthesise — they have no chloroplasts. This is one of their defining features."},
+    {q:"An organism has a cell wall, no nucleus, circular DNA and plasmids. Which group?",o:["Fungi","Protoctists","Bacteria","Plants"],a:2,f:"No nucleus + circular DNA + plasmids = prokaryote = bacterium. The others are all eukaryotes."},
+    {q:"Which statement about Plasmodium is correct?",o:["Plasmodium is a virus causing malaria","Plasmodium is a bacterium spread by mosquitoes","Plasmodium is a protoctist and the pathogen causing malaria","Plasmodium is a fungus with typical hyphal structure"],a:2,f:"Plasmodium is a eukaryotic, single-celled protoctist — the pathogen responsible for malaria."},
+    {q:"Which pair of organisms are both eukaryotes?",o:["Lactobacillus and Pneumococcus","Mucor and Amoeba","Tobacco mosaic virus and Plasmodium","Lactobacillus and Mucor"],a:1,f:"Mucor (fungus) and Amoeba (protoctist) are both eukaryotes. The bacteria are prokaryotes. Viruses are neither."},
+    {q:"How does fungal feeding differ from animal feeding?",o:["Fungi ingest food internally; animals absorb directly","Fungi photosynthesise; animals ingest food","Fungi secrete enzymes externally and absorb; animals ingest and digest internally","Both absorb pre-digested nutrients"],a:2,f:"Fungi digest extracellularly (saprotrophic). Animals digest intracellularly (holozoic). Key distinction."},
+    {q:"Which correctly contrasts bacteria and viruses?",o:["Bacteria are non-living; viruses are living single-celled organisms","Bacteria are prokaryotic cells; viruses are non-cellular particles","Both have a cell membrane","Viruses are larger than bacteria"],a:1,f:"Bacteria are prokaryotic cells with membranes, cytoplasm and walls. Viruses are acellular particles — smaller, with only protein coat and nucleic acid."},
+    {q:"Which feature distinguishes a fungus from a plant?",o:["It is multicellular","It has a cell wall","Its cell wall is chitin not cellulose","It stores carbohydrates"],a:2,f:"Both are multicellular with cell walls and store carbohydrates. The key difference is wall material: chitin (fungi) vs cellulose (plants)."},
+    {q:"Which is NOT a universal feature of all prokaryotic cells?",o:["Cell membrane","Cytoplasm","Circular chromosome","Plasmids"],a:3,f:"Plasmids are found in many bacteria but not all — they are not universal. Membrane, cytoplasm and circular DNA are in all prokaryotes."},
+    {q:"How does Amoeba differ from Chlorella despite both being protoctists?",o:["Amoeba has a nucleus; Chlorella does not","Amoeba is multicellular; Chlorella unicellular","Amoeba feeds animal-like by engulfing; Chlorella photosynthesises like a plant","Amoeba has chloroplasts; Chlorella has chitin"],a:2,f:"Amoeba engulfs food (animal-like). Chlorella photosynthesises (plant-like). Both are single-celled eukaryotes."},
+    {q:"Which row correctly shows cell wall materials: Plant / Fungus / Bacterium?",o:["Cellulose / Chitin / Peptidoglycan","Chitin / Cellulose / Peptidoglycan","Cellulose / Peptidoglycan / Chitin","Glycogen / Chitin / Cellulose"],a:0,f:"Plants = cellulose, Fungi = chitin, Bacteria = peptidoglycan."},
+    {q:"An organism is multicellular, no photosynthesis, no cell wall, stores glycogen. Which group?",o:["Fungi","Protoctists","Plants","Animals"],a:3,f:"No cell wall + glycogen + multicellular + no photosynthesis = animal. Fungi have chitin walls. Plants have cellulose and chloroplasts."},
+    {q:"What feature would identify an organism as an animal rather than a fungus?",o:["It is multicellular","It has no chloroplasts","It has no cell wall and digests food internally","It stores glycogen"],a:2,f:"Animals have no cell wall and digest food internally (holozoic). Fungi have chitin walls and digest externally. Both store glycogen and lack chloroplasts."},
+    {q:"Which correctly describes how protoctists differ from bacteria?",o:["Protoctists are prokaryotes; bacteria are eukaryotes","Protoctists have a membrane-bound nucleus; bacteria do not","Both are prokaryotes with circular DNA","Protoctists always have chloroplasts; bacteria never do"],a:1,f:"Protoctists are eukaryotes with a nucleus. Bacteria are prokaryotes with no nucleus. Not all protoctists have chloroplasts."},
+    {q:"A scientist finds an organism with hyphae and chitin walls. It feeds by external enzyme secretion. Which group?",o:["Plant","Protoctist","Animal","Fungus"],a:3,f:"Hyphae + chitin walls + external enzyme digestion (saprotrophic) = fungus."},
+    {q:"Which statement about viruses and bacteria is correct?",o:["Both reproduce independently","Both have cellular structure","Bacteria are cellular prokaryotes; viruses are acellular and non-living","Both contain DNA and RNA"],a:2,f:"Bacteria are living prokaryotic cells. Viruses are acellular, non-living particles that need a host to replicate."},
+    {q:"All eukaryotes share which single defining feature?",o:["Ability to photosynthesise","Multicellularity","Membrane-bound nucleus","Cell wall presence"],a:2,f:"The membrane-bound nucleus is the one universal feature of all eukaryotes. Not all are multicellular or can photosynthesise."}
+  ],
+  [
+    {q:"A patient's infection doesn't respond to antibiotics. Which pathogen type is most likely?",o:["A bacterium","A fungus","A virus","A protoctist"],a:2,f:"Antibiotics target bacterial cell structures. Viruses have no cellular machinery to target, so antibiotics are ineffective against viral infections."},
+    {q:"A culture grows as a white fluffy mass with thread-like structures. Which organism?",o:["Bacteria","Viruses","Protoctists","Fungi"],a:3,f:"Thread-like structures forming a fluffy mass describes a fungal mycelium. Bacteria form smooth colonies. Viruses cannot grow alone."},
+    {q:"Pond water contains microscopic organisms — some with chloroplasts, some moving by pseudopodia. Both have a nucleus. Which group?",o:["Bacteria","Fungi","Protoctists","Viruses"],a:2,f:"Both are eukaryotic, microscopic and single-celled. Chlorella (plant-like) and Amoeba (animal-like) are both protoctists."},
+    {q:"A leaf shows patchy yellow-green discolouration; chloroplast development is disrupted. Which pathogen?",o:["Plasmodium","Pneumococcus","Tobacco mosaic virus","Lactobacillus"],a:2,f:"Tobacco mosaic virus prevents chloroplast formation, causing the characteristic mosaic discolouration."},
+    {q:"A student wants to determine if an organism is eukaryotic or prokaryotic. Which single observation is most useful?",o:["Whether it has a cell wall","Whether it has a membrane-bound nucleus","Whether it is unicellular","Whether it can respire"],a:1,f:"The membrane-bound nucleus is the defining distinction. Cell walls exist in both groups. Both can be unicellular. All organisms respire."},
+    {q:"A substance breaks down peptidoglycan in a bacterial culture. What would happen?",o:["Bacteria photosynthesise faster — peptidoglycan is in photosynthesis","Bacteria lose structural support and likely burst from osmotic pressure","Bacteria immediately form spores","Bacteria's nucleus is destroyed"],a:1,f:"Peptidoglycan is the bacterial cell wall. Without it, bacteria cannot withstand osmotic pressure and will swell and burst (lyse)."},
+    {q:"A doctor says a pathogen is non-cellular. What type does the doctor mean?",o:["A bacterium","A protoctist","A fungus","A virus"],a:3,f:"Viruses are the only non-cellular pathogens — no cell membrane, cytoplasm or organelles. Bacteria, protoctists and fungi are all cellular."},
+    {q:"Two multicellular organisms both have cell walls — one photosynthesises, one does not. Which pair could these be?",o:["An animal and a plant","A plant and a fungus","A fungus and a bacterium","A protoctist and a virus"],a:1,f:"Plants are multicellular with cellulose walls and photosynthesise. Fungi are multicellular with chitin walls and cannot photosynthesise."},
+    {q:"A student classifies yeast as a protoctist because it is single-celled. Identify the error and correct classification.",o:["Yeast is multicellular — it is a plant","Being single-celled doesn't make it a protoctist — yeast is a fungus","Yeast is a bacterium because it is microscopic","Yeast is a virus because it is not fully living"],a:1,f:"Yeast is a fungus — chitin walls, glycogen storage, saprotrophic nutrition. Being unicellular is unusual for a fungus but doesn't make it a protoctist."},
+    {q:"A biologist finds: circular chromosome, no nucleus, peptidoglycan wall. What can she conclude?",o:["It is a eukaryote — it has a chromosome","It is a fungus — it has a wall","It is a prokaryote, most likely a bacterium","It is a virus — it is very small"],a:2,f:"Circular chromosome + no nucleus + peptidoglycan = prokaryote = bacterium. Peptidoglycan specifically identifies bacteria."},
+    {q:"Why can malaria not be caught from sneezing?",o:["Plasmodium is too heavy for air droplets","Plasmodium needs a mosquito vector and doesn't colonise the respiratory system","Malaria is a virus living only in blood","Sneezing destroys Plasmodium"],a:1,f:"Plasmodium requires a mosquito vector — injected into the bloodstream during a bite. It cannot spread through respiratory droplets."},
+    {q:"A lab produces yoghurt by adding bacteria to warm milk. Which bacterium and what group?",o:["Pneumococcus — a spherical pathogen","Plasmodium — a rod-shaped protoctist","Lactobacillus bulgaricus — a rod-shaped bacterium","Mucor — a hyphal fungus"],a:2,f:"Lactobacillus bulgaricus is the rod-shaped bacterium used in yoghurt production. Pneumococcus is pathogenic. Plasmodium is a protoctist. Mucor is a fungus."},
+    {q:"Why can the influenza virus not be treated with antibiotics?",o:["Influenza contains peptidoglycan antibiotics cannot break down","Antibiotics target bacterial structures that viruses don't have","Antiviral drugs are always stronger","Influenza reproduces in blood where antibiotics can't reach"],a:1,f:"Antibiotics target bacterial structures (peptidoglycan walls, bacterial ribosomes). Viruses have none of these — there is nothing for antibiotics to act on."},
+    {q:"A biologist classifies an organism as a eukaryote. Which observation led to this?",o:["It has a cell wall","It is multicellular","Its cells contain a membrane-bound nucleus","It can photosynthesise"],a:2,f:"The membrane-bound nucleus is the defining eukaryote feature. Cell walls exist in prokaryotes too. Not all eukaryotes are multicellular or photosynthesise."},
+    {q:"A researcher finds: chitin walls, thread-like growth, digests dead leaves externally. How should it be classified?",o:["Plant — it grows from soil","Bacterium — it is microscopic","Fungus — chitin walls and external digestion","Protoctist — it is single-celled"],a:2,f:"Chitin walls + external enzyme digestion (saprotrophic) + hyphal growth = fungus. Soil habitat and microscopic size are not group-defining."},
+    {q:"A student notices mould grows faster on moist bread. Which life characteristic is most relevant?",o:["Sensitivity — the mould responds to moisture","Reproduction — mould reproduces faster in moisture","Nutrition — moisture supports enzymatic breakdown of food","Excretion — moisture removes waste"],a:2,f:"Mould feeds saprotrophically — it secretes enzymes to digest bread. Moisture is essential for enzyme activity and nutrient diffusion, so nutrition is most relevant."},
+    {q:"Two patients have lung infections. Patient A responds to antibiotics; Patient B does not. What does this suggest?",o:["Patient A has viral; Patient B bacterial","Patient A has bacterial; Patient B likely viral or fungal","Both have the same infection","Patient B's immune system is weaker"],a:1,f:"Antibiotics work against bacteria not viruses or fungi. Patient A's response suggests bacterial. Patient B's lack of response suggests viral, fungal or other non-bacterial pathogen."},
+    {q:"A student identifies an organism as a eukaryote. Which observation led to this conclusion?",o:["It has a cell wall","It is multicellular","Its cells contain a membrane-bound nucleus","It photosynthesises"],a:2,f:"The membrane-bound nucleus defines eukaryotes. The others are shared with prokaryotes or are not universal."},
+    {q:"An organism has plasmids. What can a student most likely conclude?",o:["It must be a virus","It is most likely a prokaryote such as a bacterium","It must be a plant","It is definitely pathogenic"],a:1,f:"Plasmids are small circular DNA molecules found in bacteria. Their presence strongly suggests a prokaryotic organism."},
+    {q:"A plant is infected by a pathogen with a protein coat containing RNA. Leaves become discoloured. Which pathogen?",o:["A bacterium such as Pneumococcus","A virus such as tobacco mosaic virus","A protoctist such as Plasmodium","A fungus such as Mucor"],a:1,f:"Protein coat + RNA = virus. TMV contains RNA and causes leaf discolouration by disrupting chloroplast formation."}
+  ],
+  [
+    {q:"Evaluate: 'Viruses are the simplest form of life.' To what extent is this correct?",o:["Fully correct — viruses show all life characteristics minimally","Incorrect — viruses are not living; they cannot carry out life characteristics independently","Partially correct — viruses are alive inside a host but non-living outside","Incorrect — bacteria are simpler than viruses"],a:1,f:"Viruses are not living. They cannot independently respire, excrete, grow, move or maintain homeostasis. They require host machinery to replicate."},
+    {q:"A student argues fungi should be classified as plants because both have cell walls and grow in soil. Evaluate this.",o:["Correct — fungi and plants belong to the same kingdom","Weak argument — habitat and cell wall presence alone are insufficient; fungi lack chloroplasts and use chitin not cellulose","Strong — shared features outweigh differences","Correct only for multicellular fungi like mushrooms"],a:1,f:"Cell walls and habitat are unreliable criteria. Fungi have chitin walls (not cellulose), cannot photosynthesise, feed saprotrophically and store glycogen — placing them in a separate kingdom."},
+    {q:"Which best explains why the same antibiotic cannot treat both bacterial and viral infections?",o:["Viruses mutate too quickly","Antibiotics target specific bacterial cell structures — viruses lack these entirely","Viruses are too large for antibiotics to penetrate","Antibiotics are only water-soluble and viruses repel water"],a:1,f:"Antibiotics target bacterial-specific structures (peptidoglycan walls, bacterial ribosomes). Since viruses have no cell wall, cytoplasm or organelles, there is nothing for antibiotics to act on."},
+    {q:"Compare bacteria and protoctists in terms of cell structure.",o:["Both are prokaryotes with circular DNA and no nucleus","Bacteria are prokaryotes with no nucleus; protoctists are eukaryotes with a nucleus — both can be unicellular","Both are eukaryotes with similar structures but different sizes","Bacteria have a nucleus; protoctists do not"],a:1,f:"Bacteria = prokaryotes (no nucleus, circular DNA, often plasmids). Protoctists = eukaryotes (nucleus, linear chromosomes, organelles). Both groups include unicellular organisms."},
+    {q:"A new organism: unicellular, has nucleus, chloroplasts, cell wall — not made of cellulose. Which group and why?",o:["Bacterium — microscopic and unicellular","Fungus — it has a cell wall","Plant — it has chloroplasts","Protoctist — eukaryotic, plant-like, unicellular, non-cellulose wall"],a:3,f:"The organism is eukaryotic (nucleus), plant-like (chloroplasts), but unicellular and the wall is not cellulose — ruling out true plants. Fits a plant-like protoctist such as Chlorella."},
+    {q:"Deduce the group from: multicellular, eukaryotic, no chloroplasts, cell wall present, external enzyme secretion, stores glycogen.",o:["Plants","Animals","Fungi","Protoctists"],a:2,f:"Multicellular ✓ eukaryotic ✓ no chloroplasts ✓ cell wall (chitin) ✓ saprotrophic nutrition ✓ glycogen ✓ — only fungi satisfy all six criteria."},
+    {q:"'All pathogens must be living organisms to cause disease.' Why is this not fully correct? Use a named example.",o:["Incorrect — Plasmodium is a non-living pathogen","Not fully correct — viruses such as HIV are non-living yet cause disease (AIDS)","Incorrect — bacteria like Pneumococcus are not living","Fully correct — all pathogens must be alive to replicate and cause harm"],a:1,f:"HIV is a virus — not considered living. Yet it causes AIDS. This demonstrates pathogens do not need to be classified as living to cause disease."},
+    {q:"Why is multicellularity alone insufficient to classify an organism as plant, animal or fungus?",o:["Multicellularity is only in prokaryotes","Many protoctists are also multicellular","Multicellularity is shared by plants, animals and fungi — additional features are needed to distinguish","Multicellularity only evolved once"],a:2,f:"Plants, animals and fungi are all multicellular. You also need: wall material (cellulose/chitin/none), nutrition method, and chloroplast presence to distinguish them."},
+    {q:"A researcher compares Mucor and Lactobacillus. Which best summarises their key structural difference?",o:["Mucor has a membrane-bound nucleus; Lactobacillus does not","Mucor has plasmids; Lactobacillus does not","Lactobacillus has chloroplasts; Mucor does not","Mucor is unicellular; Lactobacillus is multicellular"],a:0,f:"Mucor is a fungus (eukaryote — has a nucleus). Lactobacillus is a bacterium (prokaryote — no nucleus). This is the most fundamental structural difference."},
+    {q:"Organism has protein coat, RNA, causes plant disease. A student classifies it as a bacterium. Identify two errors.",o:["Error 1: plant pathogens cannot be bacteria. Error 2: RNA is only in eukaryotes","Error 1: protein coat + RNA = virus not bacterium. Error 2: bacteria are cellular — this organism is not","Error 1: only protoctists have RNA. Error 2: bacteria always have DNA not RNA","Error 1: it should be a fungus. Error 2: bacteria don't cause plant disease"],a:1,f:"Two errors: (1) Protein coat + nucleic acid = virus, not bacterium. (2) This organism is non-cellular; bacteria are cellular organisms with membrane, cytoplasm and wall."},
+    {q:"Why is Plasmodium more difficult to develop drugs against than bacterial pathogens?",o:["Plasmodium is larger — drugs can't penetrate","Plasmodium is eukaryotic — its cells are more similar to human cells, making selective targeting harder","Plasmodium has a protein coat blocking drugs","Plasmodium is a virus — therefore non-cellular"],a:1,f:"Plasmodium is a eukaryotic protoctist — its cell biology resembles human cells more than bacteria do. Bacterial drugs target unique prokaryotic features (peptidoglycan) but no equivalent easy target exists for eukaryotic parasites."},
+    {q:"'Yeast reproduces by budding → reproduction is a life characteristic → yeast is living.' Evaluate this reasoning.",o:["Flawed — yeast is a virus and non-living","Valid and correct — yeast is a living fungus","Partially correct but incomplete — one characteristic alone is insufficient to classify something as living","Incorrect — reproduction is not a characteristic of life"],a:1,f:"The conclusion is correct — yeast is a living fungus. However the reasoning is logically incomplete: viruses can also replicate yet are non-living. A better argument would cite multiple independently performed life characteristics."},
+    {q:"Compare nutritional strategies of plants, animals and fungi.",o:["Plants and fungi photosynthesise; animals feed by ingestion","Plants = autotrophic (photosynthesis); animals = heterotrophic (ingestion); fungi = heterotrophic (external enzyme secretion)","Plants absorb minerals; animals absorb digested food; fungi absorb sunlight","All three obtain organic molecules from the environment"],a:1,f:"Plants = autotrophs (photosynthesis). Animals = holozoic heterotrophs (ingestion + internal digestion). Fungi = saprotrophic heterotrophs (external enzyme secretion + absorption). Three distinct strategies."},
+    {q:"A student says bacteria and viruses are both microorganisms. Assess this conclusion.",o:["Fully correct — both are microscopic and classified as microorganisms","Partially correct — bacteria are microorganisms; viruses are acellular particles sometimes placed in a separate category","Incorrect — viruses are larger than bacteria","Incorrect — bacteria are not microorganisms because they have a cell wall"],a:1,f:"Bacteria are true living microorganisms (prokaryotic cells). Viruses are acellular, non-living particles. Many biologists treat viruses separately from microorganisms precisely because they lack cellular structure."},
+    {q:"Deduce the organism: causes disease, transmitted by mosquito, eukaryotic, single-celled.",o:["Tobacco mosaic virus — a plant virus","Pneumococcus — a bacterial pathogen","Plasmodium — a protoctist causing malaria","Mucor — a pathogenic fungus"],a:2,f:"Pathogen ✓ mosquito vector ✓ eukaryotic (rules out bacteria and viruses) ✓ single-celled (rules out fungi) ✓ → only Plasmodium satisfies all criteria."},
+    {q:"Which best justifies classifying organisms into distinct kingdoms?",o:["Organisms that look similar belong in the same kingdom","Kingdoms reflect fundamental differences in cell structure, nutrition, reproduction and biochemistry","Kingdoms are based on whether organisms are microscopic or visible","Kingdoms are separated by whether organisms live on land or water"],a:1,f:"Classification uses multiple lines of evidence: cell structure (prokaryote/eukaryote), nutrition (autotrophic/holozoic/saprotrophic), biochemistry (wall materials, storage carbohydrates). Appearance and habitat alone are unreliable."},
+    {q:"A student says Amoeba and Chlorella must share most features because both are protoctists. Evaluate this.",o:["Correct — all protoctists share the same features","Incorrect — protoctists are highly diverse; Amoeba and Chlorella differ in nutrition, structure and behaviour while sharing only basic eukaryotic features","Correct — both unicellular eukaryotes with identical cell structures","Incorrect — Amoeba and Chlorella are not both protoctists"],a:1,f:"Protoctists is one of biology's most diverse groups. Amoeba and Chlorella share only basic features (unicellular, eukaryotic). Chlorella photosynthesises; Amoeba engulfs food. Their nutrition, organelles and behaviour are fundamentally different."},
+    {q:"Why can't a patient's immune system easily defeat viruses by making more white blood cells alone?",o:["White blood cells are too large to reach viruses","Viruses replicate inside host cells, making them harder to detect and destroy than extracellular pathogens","Tobacco mosaic virus only infects plants not humans","White blood cells only fight bacterial infections"],a:1,f:"Viruses hide inside host cells, away from immune surveillance. White blood cells can phagocytose extracellular pathogens but the response to intracellular viruses involves T-cells and interferons — more complex than simply producing more white blood cells."},
+    {q:"What does kingdom classification tell us beyond environmental adaptation?",o:["Nothing — classification is only based on habitat","Organisms in the same kingdom share fundamental cell structures and biochemistry reflecting evolutionary relationships, not just habitat","Organisms are classified purely by size","Classification proves all organisms evolved from the same bacterium"],a:1,f:"Kingdoms reflect deep evolutionary relationships based on fundamental biology — cell structure, wall chemistry, storage carbohydrates, nutrition strategy. These are ancestral shared features, not just responses to environment."},
+    {q:"A new pathogen: cannot grow in culture medium alone, only in living cells; has protein coat; contains RNA; causes human disease. What type and justify with three pieces of evidence.",o:["A bacterium — it has RNA and causes disease","A fungus — it only grows in living cells","A virus — cannot grow independently, has protein coat, contains only RNA","A protoctist — eukaryotic and unicellular"],a:2,f:"Three pieces of evidence: (1) Cannot replicate independently — must use living host cells. (2) Has a protein coat — defining viral structure. (3) Contains only RNA as nucleic acid — consistent with RNA viruses. All three conclusively identify a virus."},
+    {q:"Suggest why discovering a new organism that has both chloroplasts and the ability to engulf food creates a classification problem.",o:["Because classification systems cannot include new organisms","Because it has features of both plant-like and animal-like protoctists, blurring the boundary between sub-groups","Because all organisms must belong to either plants or animals","Because chloroplasts and engulfing food are both only found in bacteria"],a:1,f:"Having both chloroplasts (plant-like) and phagocytosis ability (animal-like) means this organism doesn't fit neatly into either plant-like or animal-like protoctist sub-groups. This illustrates how classification systems can struggle with organisms that share features across categories."}
+  ]
+];
+
+let user=null, ud=null;
+let curTopic=0, curRound=0, curQs=[], curIdx=0, sesAnswers=[], sesXP=0, sesCorrect=0;
+let mgType=0, mgScore=0, mgTimer=null, mgAnimFrame=null, mgAnswered=false;
+let pendingTrophies=[];
+
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+async function loadU(u){try{const r=await window.storage.get('bqv3:'+u,true);return r?JSON.parse(r.value):null;}catch(e){return null;}}
+async function saveU(){try{await window.storage.set('bqv3:'+user,JSON.stringify(ud),true);}catch(e){}}
+function freshUD(pin){return{pin,xp:0,streak:0,lastDate:'',totalAns:0,totalCorrect:0,t1RoundsDone:0,t1Best:0,t1Correct:0,t1Ans:0,t2Done:false,trophies:[]}}
+function getLv(xp){let l=0;for(let i=0;i<LEVELS.length;i++)if(xp>=LEVELS[i].x)l=i;return l;}
+function hasTrophy(id){return ud.trophies.includes(id);}
+function awardTrophy(id){if(!hasTrophy(id)){ud.trophies.push(id);pendingTrophies.push(id);return true;}return false;}
+function updateStreak(){const t=new Date().toDateString(),y=new Date(Date.now()-86400000).toDateString();if(ud.lastDate===t)return;ud.streak=(ud.lastDate===y)?ud.streak+1:1;ud.lastDate=t;}
+
+async function doLogin(){
+  const u=document.getElementById('lu').value.trim().toLowerCase();
+  const p=document.getElementById('lp').value.trim();
+  const e=document.getElementById('lerr');e.textContent='';
+  if(!u||!p){e.textContent='Enter username and PIN.';return;}
+  if(!/^\d{4}$/.test(p)){e.textContent='PIN must be 4 digits.';return;}
+  const data=await loadU(u);
+  if(!data){e.textContent='Username not found — use Create Account.';return;}
+  if(data.pin!==p){e.textContent='Wrong PIN.';return;}
+  user=u;ud=data;if(!ud.trophies)ud.trophies=[];updateStreak();showDash();
+}
+async function doReg(){
+  const u=document.getElementById('lu').value.trim().toLowerCase();
+  const p=document.getElementById('lp').value.trim();
+  const e=document.getElementById('lerr');e.textContent='';
+  if(!u||u.length<3){e.textContent='Username must be 3+ characters.';return;}
+  if(!/^\d{4}$/.test(p)){e.textContent='PIN must be 4 digits.';return;}
+  if(await loadU(u)){e.textContent='Username taken.';return;}
+  user=u;ud=freshUD(p);await saveU();updateStreak();showDash();
+}
+function doLogout(){user=null;ud=null;show('s-login');}
+
+function showDash(){
+  const t2ok=ud.t1RoundsDone>=5;
+  document.getElementById('d-hello').textContent='Hey '+user.charAt(0).toUpperCase()+user.slice(1)+'!';
+  document.getElementById('d-sub').textContent=ud.streak>1?'🔥 '+ud.streak+' day streak — keep it up!':'Ready to revise?';
+  document.getElementById('d-xp').textContent=ud.xp;
+  document.getElementById('d-streak').textContent=ud.streak+'🔥';
+  document.getElementById('d-trophies').textContent=ud.trophies.length+'/'+TROPHIES.length;
+  document.getElementById('d-acc').textContent=ud.totalAns>0?Math.round(ud.totalCorrect/ud.totalAns*100)+'%':'–';
+  const lv=getLv(ud.xp);
+  document.getElementById('d-level').textContent=LEVELS[lv].n;
+  const nx=lv<LEVELS.length-1?LEVELS[lv+1].x:null;
+  if(nx){
+    document.getElementById('d-xp-bar').style.width=Math.round((ud.xp-LEVELS[lv].x)/(nx-LEVELS[lv].x)*100)+'%';
+    document.getElementById('d-xp-frac').textContent=ud.xp+'/'+nx+' XP';
+    document.getElementById('d-xp-label').textContent='Progress to '+LEVELS[lv+1].n;
+  } else {
+    document.getElementById('d-xp-bar').style.width='100%';
+    document.getElementById('d-xp-frac').textContent=ud.xp+' XP';
+    document.getElementById('d-xp-label').textContent='Max level!';
+  }
+  const t1p=document.getElementById('t1-pills');
+  t1p.innerHTML='';
+  if(ud.t1RoundsDone>0){
+    t1p.innerHTML=`<span class="pill pill-green">Round ${Math.min(ud.t1RoundsDone+1,5)} of 5</span><span class="pill pill-gray">${ud.t1Ans} answered</span><span class="pill pill-amber">${ud.t1Ans>0?Math.round(ud.t1Correct/ud.t1Ans*100):0}% acc</span>`;
+  }
+  document.getElementById('t1-bar').style.width=Math.round(ud.t1RoundsDone/5*100)+'%';
+  if(t2ok){
+    document.getElementById('tc2').classList.remove('locked');
+    document.getElementById('tc2-icon').style.background='#EEEDFE';
+    document.getElementById('tc2-icon').style.color='#534AB7';
+    document.getElementById('t2-lockpill').style.display='none';
+    document.getElementById('t2-lockmsg').textContent='Topic 2 unlocked — coming soon!';
+    document.getElementById('tc2-arr').textContent='›';
+  }
+  show('s-dash');
+}
+
+function showTrophies(){
+  const grid=document.getElementById('trophy-grid');
+  grid.innerHTML='';
+  TROPHIES.forEach(t=>{
+    const earned=hasTrophy(t.id);
+    const cell=document.createElement('div');
+    cell.className='trophy-cell'+(earned?' earned':'');
+    cell.innerHTML=`<div class="t-emoji">${t.emoji}</div><div class="t-name">${t.name}</div>`;
+    grid.appendChild(cell);
+  });
+  document.getElementById('trophy-count-label').textContent=ud.trophies.length+' of '+TROPHIES.length+' trophies earned';
+  document.getElementById('trophy-hints').innerHTML=TROPHIES.map(t=>`${t.emoji} ${t.hint}`).join(' · ');
+  show('s-trophies');
+}
+
+function startGame(n){
+  if(n===2&&ud.t1RoundsDone<5)return;
+  curTopic=n;
+  curRound=n===1?ud.t1RoundsDone+1:1;
+  if(curRound>5){curRound=1;}
+  sesXP=0;sesCorrect=0;pendingTrophies=[];
+  beginRound();
+}
+
+function beginRound(){
+  if(curTopic===1&&curRound>5){showTopicComplete();return;}
+  curQs=[...T1_ROUNDS[curRound-1]];
+  shuffle(curQs);
+  curIdx=0;sesAnswers=new Array(curQs.length).fill(undefined);
+  const rb=document.getElementById('qhud-round-badge');
+  rb.className='round-badge '+ROUND_BADGE_CLS[curRound];
+  rb.textContent='Round '+curRound+' · '+ROUND_LABELS[curRound];
+  document.getElementById('qhud-topic').textContent='Topic '+curTopic;
+  document.getElementById('qhud-xp').textContent='XP: '+ud.xp;
+  document.getElementById('qhud-streak').textContent='🔥 '+ud.streak;
+  show('s-quiz');renderQ();
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function renderQ(){
+  const q=curQs[curIdx];
+  const ua=sesAnswers[curIdx];
+  const answered=ua!==undefined;
+  const done=sesAnswers.filter(a=>a!==undefined).length;
+  document.getElementById('q-prog').style.width=Math.round(done/curQs.length*100)+'%';
+  document.getElementById('q-count').textContent=(curIdx+1)+'/'+curQs.length;
+  document.getElementById('q-prev').disabled=curIdx===0;
+  document.getElementById('q-next').disabled=curIdx===curQs.length-1;
+  const s=calcStreak();
+  document.getElementById('streak-wrap').innerHTML=(s>=3&&answered&&ua===q.a)?`<div class="streak-banner">🔥 ${s} in a row! Keep going!</div>`:'';
+  const ltrs=['A','B','C','D'];
+  let opts='';
+  q.o.forEach((opt,i)=>{
+    let cls='opt-btn opt-'+ltrs[i];
+    if(answered){if(i===q.a)cls+=' correct';else if(i===ua)cls+=' incorrect';}
+    opts+=`<button class="${cls}" onclick="${answered?'':'pick('+i+')'}" ${answered?'disabled':''}><span class="opt-letter">${ltrs[i]}</span><span class="opt-text">${opt}</span></button>`;
+  });
+  let fb=answered?`<div class="fb-box ${ua===q.a?'fb-ok':'fb-no'}">${ua===q.a?'✓ Correct! ':'✗ Incorrect. '}${q.f}</div>`:'';
+  document.getElementById('q-area').innerHTML=`<div class="q-wrap"><div class="q-accent" style="background:${ACCENTS[curRound]}"></div><div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;padding-left:8px">Q${curIdx+1} of ${curQs.length}</div><div class="q-text">${q.q}</div><div class="opts-grid">${opts}</div>${fb}</div>`;
+}
+
+function calcStreak(){let s=0;for(let i=sesAnswers.length-1;i>=0;i--){if(sesAnswers[i]===undefined)break;if(sesAnswers[i]===curQs[i].a)s++;else break;}return s;}
+
+function pick(i){
+  if(sesAnswers[curIdx]!==undefined)return;
+  sesAnswers[curIdx]=i;
+  const q=curQs[curIdx];
+  const ok=i===q.a;
+  let xp=ok?10:0;
+  const s=calcStreak();
+  if(ok&&s>0&&s%3===0)xp+=5;
+  if(ok){sesCorrect++;sesXP+=xp;ud.xp+=xp;}
+  ud.totalAns++;ud.totalCorrect+=ok?1:0;
+  ud.t1Ans++;ud.t1Correct+=ok?1:0;
+  document.getElementById('qhud-xp').textContent='XP: '+ud.xp;
+  saveU();renderQ();
+  if(sesAnswers.every(a=>a!==undefined))setTimeout(finishRound,700);
+}
+
+function qNav(d){curIdx=Math.max(0,Math.min(curQs.length-1,curIdx+d));renderQ();}
+function exitToD(){saveU();showDash();}
+
+function finishRound(){
+  const pct=Math.round(sesCorrect/curQs.length*100);
+  if(pct>ud.t1Best)ud.t1Best=pct;
+  if(curTopic===1)ud.t1RoundsDone=Math.max(ud.t1RoundsDone,curRound);
+
+  // Check streak trophy
+  if(ud.streak>=3)awardTrophy('fire');
+  // Check perfect round
+  if(pct===100)awardTrophy('perfect');
+  // Round completion trophies
+  const roundTrophyIds=['r1','r2','r3','r4','r5'];
+  awardTrophy(roundTrophyIds[curRound-1]);
+
+  saveU();
+
+  // Show round result first
+  document.getElementById('rr-emoji').textContent=pct>=80?'🎯':pct>=60?'👍':'📚';
+  document.getElementById('rr-score').textContent=sesCorrect+'/'+curQs.length;
+  document.getElementById('rr-pct').textContent=pct+'% — '+ROUND_LABELS[curRound];
+  document.getElementById('rr-msg').textContent=pct>=80?'Excellent — solid knowledge here.':pct>=60?'Good effort — check the feedback below.':'Use the explanations to find the gaps.';
+  document.getElementById('rr-correct').textContent=sesCorrect;
+  document.getElementById('rr-wrong').textContent=curQs.length-sesCorrect;
+  document.getElementById('rr-xp').textContent='+'+sesXP;
+  document.getElementById('rr-totalxp').textContent=ud.xp;
+
+  // Trophy earned display
+  const tDiv=document.getElementById('rr-trophy-earned');
+  if(pendingTrophies.length>0){
+    const t=TROPHIES.find(x=>x.id===pendingTrophies[0]);
+    tDiv.innerHTML=t?`<div style="display:inline-flex;align-items:center;gap:10px;padding:10px 16px;background:#FAEEDA;border:0.5px solid #BA7517;border-radius:var(--border-radius-lg)"><span style="font-size:28px">${t.emoji}</span><div><div style="font-size:13px;font-weight:500;color:#633806">Trophy unlocked!</div><div style="font-size:12px;color:#854F0B">${t.name}</div></div></div>`:'';
+  } else {tDiv.innerHTML='';}
+
+  // Missed questions
+  const missed=curQs.filter((_,i)=>sesAnswers[i]!==curQs[i].a);
+  let missedHtml='';
+  if(missed.length===0){missedHtml='<p style="color:var(--color-text-secondary);font-size:13px">No mistakes this round!</p>';}
+  else{missed.forEach(q=>{missedHtml+=`<div style="margin-bottom:10px;padding:10px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div style="font-size:13px;color:var(--color-text-primary);margin-bottom:6px">${q.q}</div><div style="font-size:12px;padding:6px 10px;background:#E1F5EE;border-radius:var(--border-radius-md);color:#085041;margin-bottom:4px">✓ ${q.o[q.a]}</div><div style="font-size:12px;color:var(--color-text-secondary)">${q.f}</div></div>`;});}
+  document.getElementById('rr-missed').innerHTML=missedHtml;
+
+  const isLastRound=curTopic===1&&curRound===5;
+  const nextBtn=document.getElementById('rr-next-btn');
+  nextBtn.textContent=isLastRound?'Finish topic →':'Mini game →';
+  show('s-round-result');
+}
+
+function afterRoundNext(){
+  const isLastRound=curTopic===1&&curRound===5;
+  if(isLastRound){showTopicComplete();}
+  else{showMGIntro();}
+}
+
+function showMGIntro(){
+  mgType=curRound%2===0?1:0;
+  if(mgType===0){
+    document.getElementById('mg-icon').textContent='🦠';
+    document.getElementById('mg-title').textContent='Cell Catcher!';
+    document.getElementById('mg-desc').textContent='Cells are falling — click the one with the correct answer before it hits the bottom. You have 30 seconds!';
+  } else {
+    document.getElementById('mg-icon').textContent='🚢';
+    document.getElementById('mg-title').textContent='Submarine Dodge!';
+    document.getElementById('mg-desc').textContent='Move your mouse up and down to steer the submarine. Collect correct answers and dodge wrong ones!';
+  }
+  show('s-mgintro');
+}
+
+function skipMG(){
+  curRound++;sesCorrect=0;sesXP=0;pendingTrophies=[];beginRound();
+}
+
+function startMG(){
+  show('s-mg');
+  mgScore=0;
+  document.getElementById('mg-score-disp').textContent='Score: 0';
+  if(mgType===0)runCellCatcher();else runSubDodge();
+}
+
+function endMG(){
+  if(mgAnimFrame){cancelAnimationFrame(mgAnimFrame);mgAnimFrame=null;}
+  if(mgTimer){clearInterval(mgTimer);mgTimer=null;}
+  const xpE=mgScore*5;
+  ud.xp+=xpE;
+  if(mgScore>=8)awardTrophy('gamehero');
+  saveU();
+  const icon=mgScore>=8?'🏆':mgScore>=5?'🎉':mgScore>=3?'👍':'📚';
+  document.getElementById('mgr-icon').textContent=icon;
+  document.getElementById('mgr-title').textContent=mgScore>=8?'Game hero!':mgScore>=5?'Great work!':mgScore>=3?'Good effort!':'Keep practising!';
+  document.getElementById('mgr-msg').textContent='You scored '+mgScore+'/10 in the mini game. +'+xpE+' XP earned!';
+  document.getElementById('mgr-score').textContent=mgScore+'/10';
+  document.getElementById('mgr-xp').textContent='+'+xpE;
+  document.getElementById('mgr-total').textContent=ud.xp;
+  document.getElementById('mgr-trophies').textContent=ud.trophies.length;
+  const tDiv=document.getElementById('mgr-trophy');
+  if(pendingTrophies.includes('gamehero')){
+    const t=TROPHIES.find(x=>x.id==='gamehero');
+    tDiv.innerHTML=`<div style="display:inline-flex;align-items:center;gap:10px;padding:10px 16px;background:#FAEEDA;border:0.5px solid #BA7517;border-radius:var(--border-radius-lg)"><span style="font-size:28px">${t.emoji}</span><div><div style="font-size:13px;font-weight:500;color:#633806">Trophy unlocked!</div><div style="font-size:12px;color:#854F0B">${t.name}</div></div></div>`;
+  } else {tDiv.innerHTML='';}
+  show('s-mgresult');
+}
+
+function continueAfterMG(){
+  curRound++;sesCorrect=0;sesXP=0;pendingTrophies=[];beginRound();
+}
+
+function runCellCatcher(){
+  const canvas=document.getElementById('mg-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  const qs=shuffle([...MG_QS]);
+  let qi=0,timeLeft=30,total=0;
+  mgAnswered=false;
+  document.getElementById('mg-game-title').textContent='Cell Catcher';
+  document.getElementById('mg-instruction').textContent='Click the falling cell with the correct answer';
+  const COLS=['#E1F5EE','#EEEDFE','#FAEEDA','#FCEBEB'];
+  const STROKES=['#1D9E75','#7F77DD','#BA7517','#E24B4A'];
+  let cells=[];
+  function setQ(){
+    const q=qs[qi%qs.length];
+    document.getElementById('mg-question').textContent=q.q;
+    cells=[];
+    const opts=shuffle(q.o.map((txt,i)=>({txt,correct:i===q.a})));
+    opts.forEach((op,i)=>{
+      cells.push({x:70+i*(W-100)/3,y:-50-i*35,r:36,txt:op.txt,correct:op.correct,col:COLS[i],stroke:STROKES[i],speed:1.4+Math.random()*0.7,hit:false,flash:null});
+    });
+  }
+  setQ();
+  mgTimer=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('mg-time-disp').textContent='⏱ '+timeLeft+'s';
+    if(timeLeft<=0){clearInterval(mgTimer);mgTimer=null;endMG();}
+  },1000);
+  canvas.onclick=function(e){
+    if(mgAnswered)return;
+    const r=canvas.getBoundingClientRect();
+    const mx=(e.clientX-r.left)*(W/r.width),my=(e.clientY-r.top)*(H/r.height);
+    cells.forEach(c=>{
+      if(c.hit)return;
+      if((mx-c.x)**2+(my-c.y)**2<c.r*c.r){
+        c.hit=true;mgAnswered=true;total++;
+        c.flash=c.correct?'#1D9E75':'#E24B4A';
+        if(c.correct){mgScore++;document.getElementById('mg-score-disp').textContent='Score: '+mgScore;}
+        setTimeout(()=>{mgAnswered=false;qi++;setQ();},700);
+      }
+    });
+  };
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#F1EFE8';ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(0,0,0,0.06)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    cells.forEach(c=>{
+      if(!c.hit)c.y+=c.speed;
+      ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,Math.PI*2);
+      ctx.fillStyle=c.flash||c.col;ctx.fill();
+      ctx.strokeStyle=c.flash||c.stroke;ctx.lineWidth=2.5;ctx.stroke();
+      ctx.fillStyle='#2C2C2A';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      const words=c.txt.split(' ');
+      if(words.length<=2)ctx.fillText(c.txt,c.x,c.y);
+      else{ctx.fillText(words.slice(0,2).join(' '),c.x,c.y-7);ctx.fillText(words.slice(2).join(' '),c.x,c.y+7);}
+      if(c.y>H+50&&!c.hit){c.y=-60;c.hit=false;}
+    });
+    mgAnimFrame=requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function runSubDodge(){
+  const canvas=document.getElementById('mg-canvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  const qs=shuffle([...MG_QS]);
+  let qi=0,timeLeft=35,frameN=0;
+  let subY=H/2,targetY=H/2;
+  let obstacles=[];
+  mgAnswered=false;
+  document.getElementById('mg-game-title').textContent='Submarine Dodge';
+  document.getElementById('mg-instruction').textContent='Move mouse up/down — collect correct answers (green), dodge wrong ones (red)';
+
+  function setQ(){
+    const q=qs[qi%qs.length];
+    document.getElementById('mg-question').textContent=q.q;
+    const ySlots=[50,110,175,240];
+    const opts=shuffle(q.o.map((txt,i)=>({txt,correct:i===q.a})));
+    opts.forEach((op,i)=>{
+      obstacles.push({x:W+30,y:ySlots[i],w:100,h:36,txt:op.txt,correct:op.correct,speed:2.8,hit:false,flash:null,ft:0});
+    });
+  }
+  setQ();
+
+  canvas.onmousemove=function(e){const r=canvas.getBoundingClientRect();targetY=(e.clientY-r.top)*(H/r.height);};
+  canvas.ontouchmove=function(e){e.preventDefault();const r=canvas.getBoundingClientRect();targetY=(e.touches[0].clientY-r.top)*(H/r.height);};
+
+  mgTimer=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('mg-time-disp').textContent='⏱ '+timeLeft+'s';
+    if(timeLeft<=0){clearInterval(mgTimer);mgTimer=null;endMG();}
+  },1000);
+
+  function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+
+  function drawSub(x,y){
+    ctx.fillStyle='#378ADD';ctx.beginPath();ctx.ellipse(x,y,30,13,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#B5D4F4';ctx.fillRect(x-6,y-13,14,8);
+    ctx.fillStyle='rgba(255,255,255,0.5)';ctx.beginPath();ctx.arc(x+10,y-1,5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#B5D4F4';ctx.beginPath();ctx.moveTo(x+30,y);ctx.lineTo(x+42,y-9);ctx.lineTo(x+42,y+9);ctx.closePath();ctx.fill();
+    // propeller
+    ctx.fillStyle='#85B7EB';ctx.beginPath();ctx.ellipse(x-30,y,4,10,frameN*0.15,0,Math.PI*2);ctx.fill();
+  }
+
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    // Ocean background
+    ctx.fillStyle='#042C53';ctx.fillRect(0,0,W,H);
+    // Bubbles
+    for(let i=0;i<12;i++){
+      const bx=((i*137+frameN*0.4)%W);
+      const by=((i*71+frameN*0.6)%H);
+      ctx.fillStyle='rgba(181,212,244,0.12)';
+      ctx.beginPath();ctx.arc(bx,by,1+i%3,0,Math.PI*2);ctx.fill();
+    }
+    // Wave lines
+    ctx.strokeStyle='rgba(181,212,244,0.07)';ctx.lineWidth=1;
+    for(let y=0;y<H;y+=50){
+      ctx.beginPath();ctx.moveTo(0,y+Math.sin(frameN*0.02)*8);ctx.lineTo(W,y+Math.sin(frameN*0.02+1)*8);ctx.stroke();
+    }
+    // Sub movement
+    subY+=(targetY-subY)*0.1;subY=Math.max(18,Math.min(H-18,subY));
+    // Obstacles
+    obstacles.forEach(ob=>{
+      if(!ob.hit)ob.x-=ob.speed;
+      if(ob.ft>0){ob.ft--;if(ob.ft===0)ob.flash=null;}
+      const bg=ob.flash||(ob.correct?'#0F6E56':'#993C1D');
+      const tc=ob.correct?'#E1F5EE':'#F5C4B3';
+      ctx.fillStyle=bg;rr(ctx,ob.x-ob.w/2,ob.y-ob.h/2,ob.w,ob.h,8);ctx.fill();
+      ctx.strokeStyle=ob.correct?'#5DCAA5':'#F0997B';ctx.lineWidth=1.5;rr(ctx,ob.x-ob.w/2,ob.y-ob.h/2,ob.w,ob.h,8);ctx.stroke();
+      ctx.fillStyle=tc;ctx.font='11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      const words=ob.txt.split(' ');
+      if(words.length<=2)ctx.fillText(ob.txt,ob.x,ob.y);
+      else{ctx.fillText(words.slice(0,2).join(' '),ob.x,ob.y-7);ctx.fillText(words.slice(2).join(' '),ob.x,ob.y+7);}
+      // Collision
+      if(!ob.hit&&!mgAnswered){
+        const dx=Math.abs(ob.x-160),dy=Math.abs(ob.y-subY);
+        if(dx<44&&dy<24){
+          ob.hit=true;mgAnswered=true;
+          ob.flash=ob.correct?'#5DCAA5':'#F09595';ob.ft=20;
+          if(ob.correct){mgScore++;document.getElementById('mg-score-disp').textContent='Score: '+mgScore;}
+          setTimeout(()=>{
+            mgAnswered=false;
+            obstacles=obstacles.filter(o=>!o.hit);
+            qi++;setQ();
+          },700);
+        }
+      }
+      if(ob.x<-80)ob.hit=true;
+    });
+    obstacles=obstacles.filter(o=>!o.hit||o.ft>0);
+    drawSub(160,subY);
+    frameN++;
+    mgAnimFrame=requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function showTopicComplete(){
+  if(curTopic===1){
+    awardTrophy('r5');
+    // Check if topic 2 would be unlocked (placeholder)
+    awardTrophy('unlock');
+  }
+  saveU();
+
+  const acc=ud.t1Ans>0?Math.round(ud.t1Correct/ud.t1Ans*100):0;
+  document.getElementById('tc-trophy').textContent='🏆';
+  document.getElementById('tc-title').textContent='Topic 1 Complete!';
+  document.getElementById('tc-msg').textContent='You\'ve worked through all 5 rounds and 100 questions. Outstanding effort!';
+  document.getElementById('tc-correct').textContent=ud.t1Correct;
+  document.getElementById('tc-acc').textContent=acc+'%';
+  document.getElementById('tc-xp').textContent=ud.xp;
+  document.getElementById('tc-trophies').textContent=ud.trophies.length+'/'+TROPHIES.length;
+
+  // New trophies earned
+  const ntDiv=document.getElementById('tc-new-trophies');
+  const newTs=TROPHIES.filter(t=>pendingTrophies.includes(t.id));
+  if(newTs.length>0){
+    ntDiv.innerHTML='<div style="margin-bottom:8px;font-size:13px;font-weight:500;color:var(--color-text-primary)">Trophies earned this session:</div><div style="display:flex;gap:10px;flex-wrap:wrap">'+newTs.map(t=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#FAEEDA;border:0.5px solid #BA7517;border-radius:var(--border-radius-md)"><span style="font-size:22px">${t.emoji}</span><span style="font-size:12px;color:#633806;font-weight:500">${t.name}</span></div>`).join('')+'</div>';
+  } else {ntDiv.innerHTML='';}
+
+  // Mini trophy cabinet
+  const grid=document.getElementById('tc-trophy-grid');
+  grid.innerHTML='';
+  TROPHIES.forEach(t=>{
+    const earned=hasTrophy(t.id);
+    const cell=document.createElement('div');
+    cell.className='trophy-cell'+(earned?' earned':'');
+    cell.innerHTML=`<div class="t-emoji">${t.emoji}</div><div class="t-name">${t.name}</div>`;
+    grid.appendChild(cell);
+  });
+  show('s-topic-complete');
+}
+
+window.showDash=showDash;
+window.showTrophies=showTrophies;
+</script>
